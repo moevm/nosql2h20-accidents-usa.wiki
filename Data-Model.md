@@ -53,12 +53,7 @@
 		"traffic_signal": "Boolean",
 		"turning_loop": "Boolean"
 	},
-	"day_period": {
-		"sunrise_sunset": "String",
-		"civil_twilight": "String",
-		"nautical_twilight": "String",
-		"astronomical_twilight": "String"
-	}
+	"day_period": "String"
 }
 ```
 ## SQL
