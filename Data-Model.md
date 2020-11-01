@@ -122,6 +122,46 @@
 ## NoSQL
 Добавление данных о новом ДТП:
 
-
-db.accidents.insertOne({"_id": "A-1", "severity": 3, "time": { "start": "08.02.2016  5:46:00", "end": "08.02.2016  11:00:00"}, "start": {"lat": 39.865147, "lng": -84.058723}, "distance": 0.01, "description": "Right lane blocked due to accident on I-70 Eastbound at Exit 41 OH-235 State Route 4.", "country": "US", "state": "OH", "county": "Montgomery", "city": "Dayton", "address": {"street": "I-70 E", "side": "R"},
+db.accidents.insertOne({"severity": 3, "time": { "start": "08.02.2016  5:46:00", "end": "08.02.2016  11:00:00"}, "start": {"lat": 39.865147, "lng": -84.058723}, "distance": 0.01, "description": "Right lane blocked due to accident on I-70 Eastbound at Exit 41 OH-235 State Route 4.", "country": "US", "state": "OH", "county": "Montgomery", "city": "Dayton", "address": {"street": "I-70 E", "side": "R"},
 "weather": { "temperature": 36.9, "humidity": 91, "pressure": 29.68, "visibility": 10.0, "wind_direct": "Calm", "precipation": 0.02, "condition": "Light Rain"}, "near_objects": { "amenity": false, "bump": false, "crossing": false, "give_way": false, "junction": false, "no_exit": false, "railway": false, "roundabout": false, "station": false, "stop": false, "traffic_calming": false, "traffic_signal": false, "turning_loop": false} , "day_period": "Night"})
+
+Количество ДТП в штате Огайо (OH):
+
+db.accidents.find({"state": "OH"}).count()
+
+Информация об аварии по известному _id:
+
+db.accidents.find({"_id": ObjectId("5f9eb9d30b1cae6eb0e65eaf")})
+
+## SQL
+Добавление данных о новом ДТП:
+
+INSERT INTO Accident VALUES (…)
+
+Количество ДТП в штате Огайо (OH):
+
+SELECT count(accidents._id) AS quantity
+FROM Accidents WHERE state="OH"
+
+Информация об аварии по известному _id:
+
+SELECT * FROM Accidents WHERE _id="5f9eb9d30b1cae6eb0e65eaf"
+
+# Сравнение моделей
+Теперь сравним модели по нескольким показателям:
+* Память
+На первый взгляд по памяти нельзя отдать предпочтение ни одной из моделей, потому что данные будут занимать одинаковое количество памяти. Но в перспективе можно блок данных о близлежащих объектах вынести в отдельную коллекцию objects и присвоить каждому типу свой id - а в коллекции accidents пункт near_objects сделать массивом, содержащим эти id, т.к. довольно часто рядом с аварией не было ни одного объекта, либо 1-2 - это в перспективе уменьшит необходимое количество памяти.
+
+В SQL модели полю не может соответствовать массив данных, поэтому в данном случае в этом она проигрывает NoSQL.
+
+* Сложность запросов
+Что в SQL, что в NoSQL сложность запросов примерно одинаковая, но, например, для начинающих структура запросов более интуитивно понятна в NoSQL БД, поэтому по этому критерию побеждает NoSQL.
+
+* Скорость доступа
+По полученным в ходе исследования данным - сложно дать однозначный ответ, но можно предположить, что т.к. MongoDB не проверяет корректность введенных данных (кроме поля _id), то, например, скорость импорта данных должна быть выше, а т.к у нас 3.5 миллиона данных, то для нас это критично. Выбираем NoSQL.
+
+* Прочее
+В NoSQL есть опасность, что БД заполнится мусорными данными, т.к. со стороны БД не происходит проверки какими данными ее заполнили, но т.к. у нас готовый датасет, то этих проблем можно не опасаться.
+
+### Вывод
+Не смотря на то, что модель NoSQL и SQL практически идентичны, все равно лучше для данного случая выбрать NoSQL БД MongoDB, т.к. суммарно по критериям она выигрывает.
