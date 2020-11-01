@@ -118,4 +118,8 @@
 # 4. Избыточность модели
 ## NoSQL
 Модель не несет в себе избыточности, т.к. было использовано естественное представление первичных данных. Конечно, можно выделить в отдельные сущности погодные условия и близлежащие с аварией объекты инфраструктуры, но это как раз приведет к избыточности, т.к. количество данных увеличится. Объем занимаемой памяти можно только минимально сократить, выносом повторяющихся данных, например таких как: city, street и т.д. - в отдельные сущности, но это приведет к усложнению структуры и уменьшению скорости работы, т.к. понадобится больше запросов.
-# 5. 
+# 5. Запросы к модели, с помощью которых реализуются сценарии использования
+## NoSQL
+Добавление данных о новом ДТП:
+db.accidents.insertOne({"_id": "A-1", "severity": 3, "time": { "start": "08.02.2016  5:46:00", "end": "08.02.2016  11:00:00"}, "start": {"lat": 39.865147, "lng": -84.058723}, "distance": 0.01, "description": "Right lane blocked due to accident on I-70 Eastbound at Exit 41 OH-235 State Route 4.", "country": "US", "state": "OH", "county": "Montgomery", "city": "Dayton", "address": {"street": "I-70 E", "side": "R"},
+"weather": { "temperature": 36.9, "humidity": 91, "pressure": 29.68, "visibility": 10.0, "wind_direct": "Calm", "precipation": 0.02, "condition": "Light Rain"}, "near_objects": { "amenity": false, "bump": false, "crossing": false, "give_way": false, "junction": false, "no_exit": false, "railway": false, "roundabout": false, "station": false, "stop": false, "traffic_calming": false, "traffic_signal": false, "turning_loop": false} , "day_period": "Night"})
